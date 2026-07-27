@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SHUN QUEST β</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="container">
+
+    <!-- パスワード画面 -->
+    <section id="passwordScreen" class="screen">
+      <h1 class="game-title">SHUN QUEST β</h1>
+      <p class="subtitle">あいことばを にゅうりょくせよ</p>
+      <p class="hint">
+        ヒント：<br>
+        これから向かう地にゆかりのある人物ぜよ
+      </p>
+
+      <input type="password" id="passwordInput" placeholder="あいことば">
+
+      <button id="passwordButton">▶ とびらを あける</button>
+    </section>
+
+    <!-- オープニング画面 -->
+    <section id="openingScreen" class="screen hidden">
+      <div id="openingText"></div>
+      <button id="openingButton" class="hidden">▶ はじめる</button>
+    </section>
+
+    <!-- タイトル画面 -->
+    <section id="titleScreen" class="screen hidden">
+      <div class="title-screen">
+        <h1 class="game-title">SHUN QUEST β</h1>
+        <p class="subtitle">はじまりの旅</p>
+
+        <div class="menu">
+          <button id="startButton" class="menu-button">▶ はじめから</button>
+          <button id="continueButton" class="menu-button">▶ つづきから</button>
+          <button id="readBookButton" class="menu-button">▶ 冒険の書を読む</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 導入メッセージ -->
+    <section id="introScreen" class="screen hidden">
+      <div class="message-box">
+        <p id="messageText">
+          これは<br>
+          あたらしい冒険へ向かう<br>
+          とくべつなクエスト…
+        </p>
+        <button id="introNextButton" class="next-button">▶ つぎへ</button>
+      </div>
+    </section>
+
+<!-- DAYクエスト画面 -->
+<section id="questScreen" class="screen hidden">
+  <div class="quest-screen">
+    <div class="quest-label">DAY QUEST</div>
+    <h2 class="quest-title" id="dayQuestTitle">第一章　旅立ち</h2>
+
+    <div class="quest-section">
+      <h3 class="section-title">MAIN QUEST</h3>
+
+      <div class="quest-card main-quest">
+        <div>
+          <p class="quest-number">QUEST 1</p>
+          <h3 id="mainQuestTitle">今日の冒険へ向かえ</h3>
+          <p id="mainQuestText">旅の始まりを、冒険の書に刻もう。</p>
+        </div>
+        <button id="mainQuestClearButton" class="clear-button">▶ CLEAR</button>
+      </div>
+    </div>
+
+    <div class="quest-section">
+      <h3 class="section-title">BONUS QUEST</h3>
+
+      <div class="quest-card bonus-quest">
+        <div>
+          <p class="quest-number">BONUS QUEST</p>
+          <h3 id="bonusQuestTitle">小さな発見を残せ</h3>
+          <p id="bonusQuestText">旅の途中にある、ちょっとした楽しみを見つけよう。</p>
+        </div>
+        <button id="bonusQuestClearButton" class="clear-button">▶ CLEAR</button>
+      </div>
+    </div>
+
+    <button id="endingButton" class="next-button">▶ 今日の冒険を終える</button>
+  </div>
+</section>
+
+    <!-- エンディング画面 -->
+    <section id="endingScreen" class="screen hidden">
+      <div class="message-box">
+        <p id="endingText"></p>
+
+        <button id="nextDayButton" class="next-button">
+          ▶ つぎへ
+        </button>
+      </div>
+    </section>
+
+    <!-- 宿屋画面 -->
+<section id="innScreen" class="screen hidden">
+  <div class="message-box">
+    <p id="innText">
+      冒険者は<br>
+      今日の冒険を終え<br>
+      宿屋へたどり着いた。<br><br>
+
+      今日の記録を<br>
+      冒険の書へ残そう。
+    </p>
+
+    <button id="goBookButton" class="next-button">▶ 宿に入る</button>
+  </div>
+</section>
+
+<!-- 冒険の書 記録画面 -->
+<section id="recordScreen" class="screen hidden">
+  <div class="quest-screen">
+    <div class="quest-label">ADVENTURE BOOK</div>
+    <h2 class="quest-title" id="recordTitle">今日の冒険を記録する</h2>
+
+    <div id="recordList" class="record-list">
+      <!-- JSで記録カードを入れる -->
+    </div>
+
+    <button id="saveRecordButton" class="next-button">▶ 冒険の書に記録する</button>
+    <button id="nextChapterButton" class="next-button hidden">▶ 次の日へ</button>
+  </div>
+</section>
+
+<!-- 本棚画面 -->
+<section id="bookshelfScreen" class="screen hidden">
+  <div class="message-box">
+    <p class="speaker-name">宿屋のおやじ</p>
+    <div class="dialogue-text">
+      <p>「おっと、旅人さん。」</p>
+      <p>
+        「その冒険の書は<br>
+        横向きにすると<br>
+        もっと読みやすくなるぞ。」
+      </p>
+      <p>
+        「旅の思い出を<br>
+        ゆっくり振り返ってくれ！」
+      </p>
+    </div>
+    <button id="openBookButton" class="next-button">
+      ▶ 冒険の書を開く
+    </button>
+  </div>
+</section>
+
+<!-- 冒険の書 閲覧画面 -->
+<section id="bookScreen" class="screen hidden">
+  <div class="quest-screen">
+    <div class="quest-label">ADVENTURE BOOK</div>
+    <h2 class="quest-title" id="bookTitle">冒険の書</h2>
+
+    <div id="bookContent">
+      <div id="albumPage" class="album-page"></div>
+    </div>
+
+    <button id="summaryButton" class="next-button">
+      ▶ 冒険の記録を見る
+    </button>
+  </div>
+</section>
+
+<!-- スクショ用まとめ画面 -->
+<section id="summaryScreen" class="screen hidden">
+  <div class="quest-screen summary-box">
+    <div class="quest-label">ADVENTURE COMPLETE</div>
+    <h2 class="quest-title">冒険の記録</h2>
+
+    <div id="summaryContent">
+      <!-- JSでスクショ用まとめを表示 -->
+    </div>
+
+    <button id="letterButton" class="next-button">▶ 手紙を読む</button>
+  </div>
+</section>
+
+    <!-- 手紙画面 -->
+    <section id="letterScreen" class="screen hidden">
+      <div class="message-box letter-box">
+        <p id="letterText">
+          しゅんへ<br><br>
+
+          今回の旅、<br>
+          そしてミニクエストは楽しめましたか？<br><br>
+
+          今回は勝手に、<br>
+          「転職おめでとうクエスト」<br>
+          みたいな気持ちで作ってみました。<br><br>
+
+          長いたたかい、本当におつかれさま。よく頑張りました。<br><br>
+
+          初めての転職で、きっと不安なことも<br>
+          ドキドキもたくさんあると思います。<br><br>
+
+          でも、<br>
+          まっすぐ頑張れるしゅんなら<br>
+          きっと大丈夫。<br><br>
+
+          ゆっくりでも、<br>
+          しゅんらしく進んでいけば<br>
+          絶対にいい人生の旅路になると思ってます。<br><br>
+
+          これから始まる新しい旅も<br>
+          たくさん笑って、<br>
+          たくさん楽しめますように。<br><br>
+
+          私も隣で応援しています。<br><br>
+
+          改めて、転職おめでとう！<br><br>
+
+          P.S.<br>
+          また一緒に冒険しよう！<br>
+        </p>
+        <button id="closeLetterButton" class="next-button">▶ とじる</button>
+      </div>
+    </section>
+
+    <!-- 最後の黒画面 -->
+    <section id="finalScreen" class="screen hidden">
+      <div id="finalText">
+        しゅんの<br>
+        あたらしい冒険が<br>
+        はじまる──
+      </div>
+    </section>
+  </div>
+
+  <div id="clearModal" class="clear-modal hidden">
+    <div class="clear-box">
+      <p>QUEST CLEAR!</p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

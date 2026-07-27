@@ -1,0 +1,775 @@
+const correctPassword = "SR";
+
+const passwordScreen = document.getElementById("passwordScreen");
+const openingScreen = document.getElementById("openingScreen");
+const titleScreen = document.getElementById("titleScreen");
+const introScreen = document.getElementById("introScreen");
+const questScreen = document.getElementById("questScreen");
+
+const passwordInput = document.getElementById("passwordInput");
+const passwordButton = document.getElementById("passwordButton");
+
+const openingTextElement = document.getElementById("openingText");
+const openingButton = document.getElementById("openingButton");
+
+const startButton = document.getElementById("startButton");
+
+const messageText = document.getElementById("messageText");
+const introNextButton = document.getElementById("introNextButton");
+
+const dayQuestTitle = document.getElementById("dayQuestTitle");
+
+const mainQuestTitle = document.getElementById("mainQuestTitle");
+const mainQuestText = document.getElementById("mainQuestText");
+
+const bonusQuestTitle = document.getElementById("bonusQuestTitle");
+const bonusQuestText = document.getElementById("bonusQuestText");
+
+const clearModal = document.getElementById("clearModal");
+
+const innScreen = document.getElementById("innScreen");
+const recordScreen = document.getElementById("recordScreen");
+
+const goBookButton = document.getElementById("goBookButton");
+
+const bookshelfScreen = document.getElementById("bookshelfScreen");
+const openBookButton = document.getElementById("openBookButton");
+const bookScreen = document.getElementById("bookScreen");
+const bookContent = document.getElementById("bookContent");
+
+const continueButton = document.getElementById("continueButton");
+
+const days = [
+{
+day: "DAY 1",
+chapter: "第一章 旅立ち",
+
+intro: `
+
+火の国への旅が
+いま始まる──
+`,
+mainQuest: {
+  title: "火の国への道を進め",
+  text: "新たな冒険の始まりだ。"
+},
+bonusQuest: {
+  title: "ご当地の味を発見せよ",
+  text: "旅の楽しみは食にもある。"
+}
+},
+
+{
+day: "DAY 2",
+chapter: "第二章 試練",
+intro: `
+
+試練の地へ
+足を踏み入れる──
+`,
+mainQuest: {
+  title: "絶景をその目に焼き付けよ",
+  text: "忘れられない景色を探そう。"
+},
+
+bonusQuest: {
+  title: "旅の幸運を見つけよ",
+  text: "小さな発見も冒険の一部だ。"
+}
+},
+
+{
+day: "DAY 3",
+chapter: "第三章 帰還",
+intro: `
+
+旅は
+終わりへ近づく──
+`,
+mainQuest: {
+  title: "最高の思い出を残せ",
+  text: "旅の締めくくりだ。"
+},
+
+bonusQuest: {
+  title: "笑顔の写真を撮れ",
+  text: "最後まで楽しもう。"
+}
+}
+];
+
+let albumPage = 0;
+let currentDay = 0;
+let currentScene = "title";
+let adventureBook = [
+  {},
+  {},
+  {}
+];
+let introStep = 0;
+
+const openingText = `
+2026年 9月──
+
+またひとりの冒険者に
+新たな旅が訪れた。
+
+これは
+ふたりで完成させる
+冒険の書である。
+`;
+
+function typeText(element, text, speed = 50, callback = null) {
+element.innerHTML = "";
+let i = 0;
+
+function typing() {
+if (i < text.length) {
+if (text[i] === "\n") {
+element.innerHTML += "<br>";
+} else {
+element.innerHTML += text[i];
+}
+  i++;
+  setTimeout(typing, speed);
+} else {
+  if (callback) callback();
+}
+
+}
+
+typing();
+}
+
+passwordButton.addEventListener("click", () => {
+if (passwordInput.value === correctPassword) {
+passwordScreen.classList.add("hidden");
+openingScreen.classList.remove("hidden");
+typeText(
+  openingTextElement,
+  openingText,
+  50,
+  () => openingButton.classList.remove("hidden")
+);
+
+} else {
+alert("あいことばが ちがいます");
+}
+});
+
+openingButton.addEventListener("click", () => {
+openingScreen.classList.add("hidden");
+titleScreen.classList.remove("hidden");
+});
+
+startButton.addEventListener("click", () => {
+  currentDay = 0;
+  saveGame();
+
+  titleScreen.classList.add("hidden");
+  introScreen.classList.remove("hidden");
+
+  introStep = 0;
+
+  messageText.classList.remove("day-text");
+  messageText.innerHTML = days[currentDay].intro;
+
+  introNextButton.textContent = "▶ つぎへ";
+});
+
+introNextButton.addEventListener("click", () => {
+  if (introStep === 0) {
+    messageText.innerHTML = days[currentDay].day;
+    messageText.classList.add("day-text");
+
+    introNextButton.textContent = "▶ はじめる";
+    introStep = 1;
+
+    return;
+  }
+
+  introScreen.classList.add("hidden");
+  questScreen.classList.remove("hidden");
+
+  loadDay();
+});
+
+function resizeImage(file, maxWidth = 800, quality = 0.7) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const scale = Math.min(maxWidth / img.width, 1);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const resizedDataUrl = canvas.toDataURL("image/jpeg", quality);
+        resolve(resizedDataUrl);
+      };
+      img.src = event.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function buildRecordScreen() {
+  recordList.innerHTML = `
+    <div class="quest-card">
+      <h3>🏆 BEST SHOT</h3>
+      <input id="bestShotImage" type="file" accept="image/*">
+      <img id="bestShotPreview" class="record-preview" display:none;">
+      <input id="bestShot" type="text" placeholder="今日のベストショット">
+    </div>
+    <div class="quest-card">
+      <h3>🍖 No.1 GOURMET</h3>
+      <input id="bestGourmetImage" type="file" accept="image/*">
+      <img id="bestGourmetPreview" class="record-preview">
+      <input id="bestGourmet" type="text" placeholder="今日いちばん美味しかったもの">
+    </div>
+    <div class="quest-card">
+      <h3>😊 No.1 HAPPY</h3>
+      <input id="bestHappyImage" type="file" accept="image/*">
+      <img id="bestHappyPreview" class="record-preview">
+      <input id="bestHappy" type="text" placeholder="今日いちばん楽しかったこと">
+    </div>
+    <div class="quest-card">
+      <h3>💛 No.1 CUTE</h3>
+      <input id="bestCuteImage" type="file" accept="image/*">
+      <img id="bestCutePreview" class="record-preview">
+      <input id="bestCute" type="text" placeholder="今日いちばん可愛かった瞬間">
+    </div>
+  `;
+  document.getElementById("bestShot").value =
+    adventureBook[currentDay]?.bestShot || "";
+  document.getElementById("bestGourmet").value =
+    adventureBook[currentDay]?.bestGourmet || "";
+  document.getElementById("bestHappy").value =
+    adventureBook[currentDay]?.bestHappy || "";
+  document.getElementById("bestCute").value =
+    adventureBook[currentDay]?.bestCute || "";
+
+function setupImagePreview(inputId, previewId) {
+  const input = document.getElementById(inputId);
+  const preview = document.getElementById(previewId);
+  input.addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const resizedImage = await resizeImage(file);
+    preview.src = resizedImage;
+    preview.style.display = "block";
+  });
+}
+    setupImagePreview(
+    "bestShotImage",
+    "bestShotPreview"
+  );
+  setupImagePreview(
+    "bestGourmetImage",
+    "bestGourmetPreview"
+  );
+  setupImagePreview(
+    "bestHappyImage",
+    "bestHappyPreview"
+  );
+  setupImagePreview(
+    "bestCuteImage",
+    "bestCutePreview"
+  );
+  if (adventureBook[currentDay]?.bestShotImage) {
+  const preview = document.getElementById("bestShotPreview");
+  preview.src = adventureBook[currentDay].bestShotImage;
+  preview.style.display = "block";
+  }
+  if (adventureBook[currentDay]?.bestGourmetImage) {
+  const preview = document.getElementById("bestGourmetPreview");
+  preview.src = adventureBook[currentDay].bestGourmetImage;
+  preview.style.display = "block";
+  }
+  if (adventureBook[currentDay]?.bestHappyImage) {
+  const preview = document.getElementById("bestHappyPreview");
+  preview.src = adventureBook[currentDay].bestHappyImage;
+  preview.style.display = "block";
+  }
+  if (adventureBook[currentDay]?.bestCuteImage) {
+  const preview = document.getElementById("bestCutePreview");
+  preview.src = adventureBook[currentDay].bestCuteImage;
+  preview.style.display = "block";
+  }
+}
+
+function saveGame() {
+
+  const saveData = {
+    currentDay: currentDay,
+    currentScene: currentScene,
+    adventureBook: adventureBook
+  };
+
+  localStorage.setItem(
+    "shunQuestSave",
+    JSON.stringify(saveData)
+  );
+
+}
+
+function loadDay() {
+  dayQuestTitle.textContent = days[currentDay].chapter;
+
+  mainQuestTitle.textContent = days[currentDay].mainQuest.title;
+  mainQuestText.textContent = days[currentDay].mainQuest.text;
+
+  bonusQuestTitle.textContent = days[currentDay].bonusQuest.title;
+  bonusQuestText.textContent = days[currentDay].bonusQuest.text;
+}
+
+  function resetQuestScreen() {
+    // MAIN QUEST
+    mainQuestClearButton.disabled = false;
+    mainQuestClearButton.textContent = "▶ CLEAR";
+    // BONUS QUEST
+    bonusQuestClearButton.disabled = false;
+    bonusQuestClearButton.textContent = "▶ CLEAR";
+    // 見た目
+    document
+      .querySelector(".main-quest")
+      .classList.remove("clear");
+    document
+      .querySelector(".bonus-quest")
+      .classList.remove("clear");
+  }
+
+// 冒険の書 //
+const albumPages = [];
+const coverTexts = {
+  "🏆 BEST SHOT": "この旅で見つけた最高の景色たち",
+  "🍖 No.1 GOURMET": "この旅で出会った最高のごはん",
+  "😊 No.1 HAPPY": "この旅で一番楽しかった思い出",
+  "💛 No.1 CUTE": "この旅で見つけた可愛い瞬間"
+};
+// アルバムカテゴリ //
+const categories = [
+  {
+    title: "🏆 BEST SHOT",
+    imageKey: "bestShotImage",
+    textKey: "bestShot"
+  },
+  {
+    title: "🍖 No.1 GOURMET",
+    imageKey: "bestGourmetImage",
+    textKey: "bestGourmet"
+  },
+  {
+    title: "😊 No.1 HAPPY",
+    imageKey: "bestHappyImage",
+    textKey: "bestHappy"
+  },
+  {
+    title: "💛 No.1 CUTE",
+    imageKey: "bestCuteImage",
+    textKey: "bestCute"
+  }
+];
+function createAlbumPages() {
+  albumPages.length = 0;
+  categories.forEach(category => {
+    albumPages.push({
+      type: "cover",
+      title: category.title
+    });
+    for (let day = 0; day < 2; day++) {
+      albumPages.push({
+        type: "memory",
+        title: category.title,
+        imageKey: category.imageKey,
+        textKey: category.textKey,
+        day
+      })
+    }
+  });
+}
+createAlbumPages();
+
+function showAlbumPage() {
+  const page = albumPages[albumPage];
+  if(page.type === "cover"){
+    showCoverPage(page);
+  }else{
+    showMemoryPage(page);
+  }
+  setupAlbumButtons();
+}
+
+function showCoverPage(page){
+    bookContent.innerHTML = `
+      <div class="album-page album-cover-page">
+        <h2>${page.title}</h2>
+        <div class="cover-page">
+          <p>${coverTexts[page.title]}</p>
+        </div>
+        <div class="album-nav">
+          ${
+            albumPage > 0
+            ? `<button id="prevAlbumButton">◀ 前のページ</button>`
+            : ""
+          }
+          <button id="nextAlbumButton">
+            ページをめくる ▶
+          </button>
+        </div>
+      </div>
+    `;
+  }
+  function showMemoryPage(page){
+    bookContent.innerHTML = `
+      <div class="album-page">
+        <div class="album-content">
+          <div class="album-left">
+            <div class="day-label">
+              DAY${page.day + 1}
+            </div>
+            <div class="photo-card">
+              <img class="book-image" src="${adventureBook[page.day]?.[page.imageKey] || ""}">
+            </div>
+          </div>
+          <div class="album-right">
+            <h2>${page.title || ""}</h2>
+            <div class="memory-comment">
+              ${(adventureBook[page.day]?.[page.textKey] || "").replace(/\n/g,"<br>")}
+            </div>
+          </div>
+        </div>  
+        <div class="album-nav">
+          <button id="prevAlbumButton">◀ 前のページ</button>
+          ${
+            albumPage < albumPages.length - 1
+            ? `<button id="nextAlbumButton">ページをめくる ▶</button>`
+            : `<button id="finishAlbumButton">冒険の記録を見る</button>`
+          }
+        </div>
+      </div>
+    `;
+  }
+  function setupAlbumButtons() {
+    const prevButton = document.getElementById("prevAlbumButton");
+    const nextButton = document.getElementById("nextAlbumButton");
+    const finishButton = document.getElementById("finishAlbumButton");
+    if (prevButton) {
+      prevButton.addEventListener("click", () => {
+        changeAlbumPage(-1);
+      });
+    }
+    if (nextButton) {
+      nextButton.addEventListener("click", () => {
+        changeAlbumPage(1);
+      });
+    }
+    if (finishButton) {
+      finishButton.addEventListener("click", () => {
+        summaryButton.click();
+      });
+    }
+  }
+  function changeAlbumPage(direction) {
+    const nextPage = albumPage + direction;
+    if (
+      nextPage < 0 ||
+      nextPage >= albumPages.length
+    ) return;
+    animatePage(direction, () => {
+      albumPage = nextPage;
+      showAlbumPage();
+    });
+  }
+
+let touchStartX = 0;
+bookContent.addEventListener("touchstart", (e) => {
+  touchStartX = e.changedTouches[0].screenX;
+});
+bookContent.addEventListener("touchend", (e) => {
+  const touchEndX = e.changedTouches[0].screenX;
+  const diff = touchEndX - touchStartX;
+  // 右フリック
+  if (diff > 60 && albumPage > 0) {
+    changeAlbumPage(-1);
+  }
+  // 左フリック
+  if (
+    diff < -60 &&
+    albumPage < albumPages.length - 1
+  ) {
+    changeAlbumPage(1);
+  }
+});
+function animatePage(direction, callback) {
+  const currentPage = document.querySelector(".album-page");
+  if (!currentPage) {
+    callback();
+    return;
+  }
+  const exitClass =
+    direction > 0
+      ? "page-exit-left"
+      : "page-exit-right";
+  const enterClass =
+    direction > 0
+      ? "page-enter-left"
+      : "page-enter-right";
+  currentPage.classList.remove(
+    "page-exit-left",
+    "page-exit-right",
+    "page-enter-left",
+    "page-enter-right"
+  );
+  // 再描画してアニメーションをリセット
+  void currentPage.offsetWidth;
+  currentPage.classList.add(exitClass);
+  setTimeout(() => {
+    callback();
+    requestAnimationFrame(() => {
+      const newPage =
+        document.querySelector(".album-page");
+      if (!newPage) return;
+      newPage.classList.remove(
+        "page-exit-left",
+        "page-exit-right",
+        "page-enter-left",
+        "page-enter-right"
+      );
+      void newPage.offsetWidth;
+      newPage.classList.add(enterClass);
+    });
+  }, 350);
+}
+bonusQuestClearButton.addEventListener("click", () => {
+  bonusQuestClearButton.disabled = true;
+  bonusQuestClearButton.textContent = "CLEAR済";
+  document.querySelector(".bonus-quest").classList.add("clear");
+  showModal("QUEST CLEAR!");
+});
+const endingButton = document.getElementById("endingButton");
+const endingScreen = document.getElementById("endingScreen");
+const endingText = document.getElementById("endingText");
+const nextDayButton = document.getElementById("nextDayButton");
+endingButton.addEventListener("click", () => {
+  currentScene = "ending";
+  saveGame();
+  questScreen.classList.add("hidden");
+  endingScreen.classList.remove("hidden");
+  endingText.innerHTML = `
+DAY ${currentDay + 1} CLEAR!
+冒険者は
+今日の冒険を終え
+宿屋へたどり着いた。
+  `.replace(/\n/g, "<br>");
+});
+nextDayButton.addEventListener("click", () => {
+  currentScene = "inn";
+  saveGame();
+  endingScreen.classList.add("hidden");
+  innScreen.classList.remove("hidden");
+});
+goBookButton.addEventListener("click", () => {
+  currentScene = "record";
+  saveGame();
+  innScreen.classList.add("hidden");
+  recordScreen.classList.remove("hidden");
+  buildRecordScreen();
+});
+
+
+/*手紙*/
+const letterButton = document.getElementById("letterButton");
+const letterScreen = document.getElementById("letterScreen");
+
+const closeLetterButton = document.getElementById("closeLetterButton");
+const finalScreen = document.getElementById("finalScreen");
+
+letterButton.addEventListener("click", () => {
+  currentScene = "bookshelf";
+  saveGame();
+
+  summaryScreen.classList.add("hidden");
+  letterScreen.classList.remove("hidden");
+
+});
+closeLetterButton.addEventListener("click", () => {
+  currentScene = "bookshelf";
+  saveGame();
+
+  letterScreen.classList.add("hidden");
+  finalScreen.classList.remove("hidden");
+
+});
+
+/*CLEARボタン*/
+function showModal(text = "QUEST CLEAR!") {
+  const modalText =
+    clearModal.querySelector("p");
+  modalText.innerHTML = text;
+
+  clearModal.classList.remove("hidden");
+  clearModal.classList.add("show");
+
+  setTimeout(() => {
+    clearModal.classList.remove("show");
+    clearModal.classList.add("hidden");
+  }, 1200);
+}
+mainQuestClearButton.addEventListener("click", () => {
+  mainQuestClearButton.disabled = true;
+  mainQuestClearButton.textContent = "CLEAR済";
+  document.querySelector(".main-quest").classList.add("clear");
+  showModal("QUEST CLEAR!");
+});
+
+saveRecordButton.addEventListener("click", () => {
+  adventureBook[currentDay] = {
+    bestShot: document.getElementById("bestShot").value,
+    bestShotImage: document.getElementById("bestShotPreview").src,
+    bestGourmet: document.getElementById("bestGourmet").value,
+    bestGourmetImage: document.getElementById("bestGourmetPreview").src,
+    bestHappy: document.getElementById("bestHappy").value,
+    bestHappyImage: document.getElementById("bestHappyPreview").src,
+    bestCute: document.getElementById("bestCute").value,
+    bestCuteImage: document.getElementById("bestCutePreview").src
+  };
+  currentScene = "recordComplete";
+  saveGame();
+  showModal("冒険の書に記録された！");
+  nextChapterButton.classList.remove("hidden");
+});
+
+nextChapterButton.addEventListener("click", () => {
+
+if (currentDay === days.length - 1) {
+  currentScene = "bookshelf";
+  saveGame();
+
+  recordScreen.classList.add("hidden");
+  bookshelfScreen.classList.remove("hidden");
+
+return;
+
+}
+
+currentDay++;
+currentScene = "quest";
+saveGame();
+resetQuestScreen();
+
+recordScreen.classList.add("hidden");
+introScreen.classList.remove("hidden");
+
+introStep = 0;
+
+messageText.classList.remove("day-text");
+messageText.innerHTML = days[currentDay].intro;
+
+introNextButton.textContent = "▶ つぎへ";
+
+nextChapterButton.classList.add("hidden");
+
+});
+
+openBookButton.addEventListener("click", () => {
+  currentScene = "bookshelf";
+  saveGame();
+
+  bookshelfScreen.classList.add("hidden");
+  bookScreen.classList.remove("hidden");
+
+  albumPage = 0;
+  showAlbumPage();
+});
+
+const summaryButton = document.getElementById("summaryButton");
+const summaryScreen = document.getElementById("summaryScreen");
+const summaryContent = document.getElementById("summaryContent");
+
+summaryButton.addEventListener("click", () => {
+  currentScene = "bookshelf";
+  saveGame();
+
+  bookScreen.classList.add("hidden");
+  summaryScreen.classList.remove("hidden");
+
+  summaryContent.innerHTML = `
+    <div class="quest-card">
+      <h3>冒険の記録</h3>
+      <p>第一章　旅立ち</p>
+      <p>第二章　試練</p>
+      <p>第三章　帰還</p>
+      <br>
+      <p>ADVENTURE COMPLETE!</p>
+    </div>
+  `;
+});
+
+continueButton.addEventListener("click", () => {
+
+  const saveData = JSON.parse(
+    localStorage.getItem("shunQuestSave")
+  );
+
+  if (!saveData) {
+    alert("セーブデータがありません");
+    return;
+  }
+
+  currentDay = saveData.currentDay;
+  if (saveData.adventureBook) {
+    adventureBook = saveData.adventureBook;
+  }
+
+currentScene = saveData.currentScene;
+  switch(currentScene) {
+    case "recordComplete":
+      titleScreen.classList.add("hidden");
+      recordScreen.classList.remove("hidden");
+      buildRecordScreen();
+      nextChapterButton.classList.remove("hidden");
+      return;
+    case "record":
+      titleScreen.classList.add("hidden");
+      recordScreen.classList.remove("hidden");
+      buildRecordScreen();
+      return;
+    case "inn":
+      titleScreen.classList.add("hidden");
+      innScreen.classList.remove("hidden");
+      return;
+    case "ending":
+      titleScreen.classList.add("hidden");
+      endingScreen.classList.remove("hidden");
+      endingText.innerHTML = `
+  DAY ${currentDay + 1} CLEAR!
+  冒険者は
+  今日の冒険を終え
+
+  宿屋へたどり着いた。
+  `.replace(/\n/g, "<br>");
+      return;
+    case "quest":
+      titleScreen.classList.add("hidden");
+      questScreen.classList.remove("hidden");
+      loadDay();
+      return;
+    case "bookshelf":
+      titleScreen.classList.add("hidden");
+      bookshelfScreen.classList.remove("hidden");
+      return;
+  }
+
+  introStep = 0;
+
+  messageText.classList.remove("day-text");
+  messageText.innerHTML =
+    days[currentDay].intro;
+
+  introNextButton.textContent =
+    "▶ つぎへ";
+
+});
