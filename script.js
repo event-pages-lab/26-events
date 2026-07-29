@@ -84,7 +84,6 @@ let currentDay = 0;
 let currentScene = "title";
 let adventureBook = [
   {},
-  {},
   {}
 ];
 let introStep = 0;
@@ -194,6 +193,11 @@ function resizeImage(file, maxWidth = 800, quality = 0.7) {
     };
     reader.readAsDataURL(file);
   });
+  const resizedDataUrl = canvas.toDataURL("image/jpeg", quality);
+
+console.log("画像サイズ(KB):", Math.round(resizedDataUrl.length * 0.75 / 1024));
+
+resolve(resizedDataUrl);
 }
 
 function buildRecordScreen() {
@@ -282,18 +286,33 @@ function setupImagePreview(inputId, previewId) {
 }
 
 function saveGame() {
-
+  /*
   const saveData = {
     currentDay: currentDay,
     currentScene: currentScene,
     adventureBook: adventureBook
   };
-
   localStorage.setItem(
     "shunQuestSave",
     JSON.stringify(saveData)
   );
-
+}
+*/
+const saveData = {
+    currentDay,
+    currentScene,
+    adventureBook
+  };
+  try {
+    localStorage.setItem(
+      "shunQuestSave",
+      JSON.stringify(saveData)
+    );
+    console.log("保存成功");
+  } catch (e) {
+    console.error("保存失敗", e);
+    alert(e.message);
+  }
 }
 
 function loadDay() {
