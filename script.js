@@ -76,25 +76,6 @@ bonusQuest: {
   title: "旅の幸運を見つけよ",
   text: "小さな発見も冒険の一部だ。"
 }
-},
-
-{
-day: "DAY 3",
-chapter: "第三章 帰還",
-intro: `
-
-旅は
-終わりへ近づく──
-`,
-mainQuest: {
-  title: "最高の思い出を残せ",
-  text: "旅の締めくくりだ。"
-},
-
-bonusQuest: {
-  title: "笑顔の写真を撮れ",
-  text: "最後まで楽しもう。"
-}
 }
 ];
 
