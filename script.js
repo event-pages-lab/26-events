@@ -239,12 +239,25 @@ function buildRecordScreen() {
 function setupImagePreview(inputId, previewId) {
   const input = document.getElementById(inputId);
   const preview = document.getElementById(previewId);
+
   input.addEventListener("change", async (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    const resizedImage = await resizeImage(file);
-    preview.src = resizedImage;
-    preview.style.display = "block";
+
+    try {
+      const resizedImage = await resizeImage(file);
+
+      const imageKey = `${inputId}_${currentDay}`;
+
+      await saveImage(imageKey, resizedImage);
+
+      preview.src = resizedImage;
+      preview.dataset.imageKey = imageKey;
+      preview.style.display = "block";
+    } catch (error) {
+      console.error("画像の保存に失敗しました", error);
+      alert("画像の保存に失敗しました。もう一度選び直してください。");
+    }
   });
 }
     setupImagePreview(
@@ -392,12 +405,12 @@ function createAlbumPages() {
 }
 createAlbumPages();
 
-function showAlbumPage() {
+async function showAlbumPage() {
   const page = albumPages[albumPage];
-  if(page.type === "cover"){
+  if (page.type === "cover") {
     showCoverPage(page);
-  }else{
-    showMemoryPage(page);
+  } else {
+    await showMemoryPage(page);
   }
   setupAlbumButtons();
 }
@@ -422,7 +435,9 @@ function showCoverPage(page){
       </div>
     `;
   }
-  function showMemoryPage(page){
+  async function showMemoryPage(page) {
+    const imageKey = adventureBook[page.day]?.[page.imageKey];
+    const imageSrc = imageKey ? await loadImage(imageKey) : "";
     bookContent.innerHTML = `
       <div class="album-page">
         <div class="album-content">
@@ -431,7 +446,7 @@ function showCoverPage(page){
               DAY${page.day + 1}
             </div>
             <div class="photo-card">
-              <img class="book-image" src="${adventureBook[page.day]?.[page.imageKey] || ""}">
+              <img class="book-image" src="${imageSrc}">
             </div>
           </div>
           <div class="album-right">
@@ -628,13 +643,13 @@ mainQuestClearButton.addEventListener("click", () => {
 saveRecordButton.addEventListener("click", () => {
   adventureBook[currentDay] = {
     bestShot: document.getElementById("bestShot").value,
-    bestShotImage: document.getElementById("bestShotPreview").src,
+    bestShotImage: document.getElementById("bestShotPreview").dataset.imageKey || "",
     bestGourmet: document.getElementById("bestGourmet").value,
-    bestGourmetImage: document.getElementById("bestGourmetPreview").src,
+    bestGourmetImage: document.getElementById("bestGourmetPreview").dataset.imageKey || "",
     bestHappy: document.getElementById("bestHappy").value,
-    bestHappyImage: document.getElementById("bestHappyPreview").src,
+    bestHappyImage: document.getElementById("bestHappyPreview").dataset.imageKey || "",
     bestCute: document.getElementById("bestCute").value,
-    bestCuteImage: document.getElementById("bestCutePreview").src
+    bestCuteImage: document.getElementById("bestCutePreview").dataset.imageKey || ""
   };
   currentScene = "recordComplete";
   saveGame();
