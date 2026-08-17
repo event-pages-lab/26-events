@@ -39,6 +39,13 @@ const bookContent = document.getElementById("bookContent");
 
 const continueButton = document.getElementById("continueButton");
 
+const memoModal = document.getElementById("memoModal");
+const memoText = document.getElementById("memoText");
+const memoTitle = document.getElementById("memoTitle");
+const saveMemoButton = document.getElementById("saveMemoButton");
+const cancelMemoButton = document.getElementById("cancelMemoButton");
+let currentMemoTarget = null;
+
 const days = [
 {
 day: "DAY 1",
@@ -200,31 +207,39 @@ console.log("画像サイズ(KB):", Math.round(resizedDataUrl.length * 0.75 / 10
 resolve(resizedDataUrl);
 }
 
-function buildRecordScreen() {
+async function buildRecordScreen() {
   recordList.innerHTML = `
     <div class="quest-card">
       <h3>🏆 BEST SHOT</h3>
       <input id="bestShotImage" type="file" accept="image/*">
-      <img id="bestShotPreview" class="record-preview" display:none;">
-      <input id="bestShot" type="text" placeholder="今日のベストショット">
+      <img id="bestShotPreview" class="record-preview" style="display:none;">
+      <input type="hidden" id="bestShot">
+      <button class="memo-button" data-target="bestShot">📝 思い出を書く</button>
     </div>
     <div class="quest-card">
       <h3>🍖 No.1 GOURMET</h3>
       <input id="bestGourmetImage" type="file" accept="image/*">
-      <img id="bestGourmetPreview" class="record-preview">
-      <input id="bestGourmet" type="text" placeholder="今日いちばん美味しかったもの">
+      <img id="bestGourmetPreview" class="record-preview" style="display:none;">
+      <input type="hidden" id="bestGourmet">
+      <button class="memo-button" data-target="bestGourmet" data-title="🍖 No.1 GOURMET">📝 思い出を書く</button>
+      <p id="bestGourmetMemoPreview" class="memo-preview"></p>
     </div>
     <div class="quest-card">
       <h3>😊 No.1 HAPPY</h3>
       <input id="bestHappyImage" type="file" accept="image/*">
-      <img id="bestHappyPreview" class="record-preview">
-      <input id="bestHappy" type="text" placeholder="今日いちばん楽しかったこと">
+      <img id="bestHappyPreview" class="record-preview" style="display:none;">
+      <input type="hidden" id="bestHappy">
+      <button class="memo-button" data-target="bestHappy" data-title="😊 No.1 HAPPY">📝 思い出を書く</button>
+      <p id="bestHappyMemoPreview" class="memo-preview"></p>
+    </div>
     </div>
     <div class="quest-card">
       <h3>💛 No.1 CUTE</h3>
       <input id="bestCuteImage" type="file" accept="image/*">
-      <img id="bestCutePreview" class="record-preview">
-      <input id="bestCute" type="text" placeholder="今日いちばん可愛かった瞬間">
+      <img id="bestCutePreview" class="record-preview" style="display:none;">
+      <input type="hidden" id="bestCute">
+      <button class="memo-button" data-target="bestCute" data-title="💛 No.1 CUTE">📝 思い出を書く</button>
+      <p id="bestCuteMemoPreview" class="memo-preview"></p>
     </div>
   `;
   document.getElementById("bestShot").value =
@@ -236,81 +251,90 @@ function buildRecordScreen() {
   document.getElementById("bestCute").value =
     adventureBook[currentDay]?.bestCute || "";
 
-function setupImagePreview(inputId, previewId) {
+function setupImagePreview(inputId, previewId, dataKey) {
   const input = document.getElementById(inputId);
   const preview = document.getElementById(previewId);
-
   input.addEventListener("change", async (e) => {
     const file = e.target.files[0];
     if (!file) return;
-
     try {
       const resizedImage = await resizeImage(file);
-
       const imageKey = `${inputId}_${currentDay}`;
-
       await saveImage(imageKey, resizedImage);
-
       preview.src = resizedImage;
       preview.dataset.imageKey = imageKey;
       preview.style.display = "block";
+      // 写真を選んだ時点で画像キーを保存
+      if (!adventureBook[currentDay]) {
+        adventureBook[currentDay] = {};
+      }
+      adventureBook[currentDay][dataKey] = imageKey;
+      console.log("画像キー保存:", dataKey, imageKey);
     } catch (error) {
-      console.error("画像の保存に失敗しました", error);
-      alert("画像の保存に失敗しました。もう一度選び直してください。");
+      console.error("画像保存エラー:", error);
     }
   });
 }
-    setupImagePreview(
-    "bestShotImage",
-    "bestShotPreview"
-  );
-  setupImagePreview(
-    "bestGourmetImage",
-    "bestGourmetPreview"
-  );
-  setupImagePreview(
-    "bestHappyImage",
-    "bestHappyPreview"
-  );
-  setupImagePreview(
-    "bestCuteImage",
-    "bestCutePreview"
-  );
-  if (adventureBook[currentDay]?.bestShotImage) {
-  const preview = document.getElementById("bestShotPreview");
-  preview.src = adventureBook[currentDay].bestShotImage;
-  preview.style.display = "block";
+setupImagePreview("bestShotImage", "bestShotPreview", "bestShotImage");
+setupImagePreview("bestGourmetImage", "bestGourmetPreview", "bestGourmetImage");
+setupImagePreview("bestHappyImage", "bestHappyPreview", "bestHappyImage");
+setupImagePreview("bestCuteImage", "bestCutePreview", "bestCuteImage");
+
+  async function restoreSavedImage(dataKey, previewId) {
+    const imageKey = adventureBook[currentDay]?.[dataKey];
+    if (!imageKey) return;
+    const preview = document.getElementById(previewId);
+    try {
+      const imageData = await loadImage(imageKey);
+      console.log("画像復元:", imageKey, imageData ? "成功" : "データなし");
+      if (!imageData) return;
+      preview.src = imageData;
+      preview.dataset.imageKey = imageKey;
+      preview.style.display = "block";
+    } catch (error) {
+      console.error("画像復元エラー:", error);
+    }
   }
-  if (adventureBook[currentDay]?.bestGourmetImage) {
-  const preview = document.getElementById("bestGourmetPreview");
-  preview.src = adventureBook[currentDay].bestGourmetImage;
-  preview.style.display = "block";
-  }
-  if (adventureBook[currentDay]?.bestHappyImage) {
-  const preview = document.getElementById("bestHappyPreview");
-  preview.src = adventureBook[currentDay].bestHappyImage;
-  preview.style.display = "block";
-  }
-  if (adventureBook[currentDay]?.bestCuteImage) {
-  const preview = document.getElementById("bestCutePreview");
-  preview.src = adventureBook[currentDay].bestCuteImage;
-  preview.style.display = "block";
-  }
+  await restoreSavedImage("bestShotImage", "bestShotPreview");
+  await restoreSavedImage("bestGourmetImage", "bestGourmetPreview");
+  await restoreSavedImage("bestHappyImage", "bestHappyPreview");
+  await restoreSavedImage("bestCuteImage", "bestCutePreview");
 }
+recordList.addEventListener("click", (e) => {
+  const button = e.target.closest(".memo-button");
+  if (!button) return;
+  currentMemoTarget = button.dataset.target;
+  console.log("メモを開く:", currentMemoTarget);
+  memoTitle.textContent =
+    button.dataset.title + " の思い出";
+  const hiddenInput =
+    document.getElementById(currentMemoTarget);
+  memoText.value =
+    hiddenInput ? hiddenInput.value : "";
+  memoModal.classList.remove("hidden");
+  memoText.focus();
+});
+
+  saveMemoButton.addEventListener("click", () => {
+    if (!currentMemoTarget) return;
+    const text = memoText.value;
+    document.getElementById(currentMemoTarget).value = text;
+    const preview =
+      document.getElementById(
+        currentMemoTarget + "MemoPreview"
+      );
+    if (preview) {
+      preview.textContent = text;
+    }
+    memoModal.classList.add("hidden");
+    currentMemoTarget = null;
+  });
+  cancelMemoButton.addEventListener("click", () => {
+    memoModal.classList.add("hidden");
+    currentMemoTarget = null;
+  });
 
 function saveGame() {
-  /*
-  const saveData = {
-    currentDay: currentDay,
-    currentScene: currentScene,
-    adventureBook: adventureBook
-  };
-  localStorage.setItem(
-    "shunQuestSave",
-    JSON.stringify(saveData)
-  );
-}
-*/
 const saveData = {
     currentDay,
     currentScene,
@@ -436,8 +460,19 @@ function showCoverPage(page){
     `;
   }
   async function showMemoryPage(page) {
-    const imageKey = adventureBook[page.day]?.[page.imageKey];
-    const imageSrc = imageKey ? await loadImage(imageKey) : "";
+  const imageKey = adventureBook[page.day]?.[page.imageKey];
+
+  console.log("=== アルバム画像確認 ===");
+  console.log("DAY:", page.day);
+  console.log("画像項目:", page.imageKey);
+  console.log("画像キー:", imageKey);
+
+  let imageSrc = "";
+
+  if (imageKey) {
+    imageSrc = await loadImage(imageKey);
+    console.log("IndexedDB画像:", imageSrc ? "取得成功" : "データなし");
+  }
     bookContent.innerHTML = `
       <div class="album-page">
         <div class="album-content">
@@ -598,22 +633,17 @@ goBookButton.addEventListener("click", () => {
 /*手紙*/
 const letterButton = document.getElementById("letterButton");
 const letterScreen = document.getElementById("letterScreen");
-
 const closeLetterButton = document.getElementById("closeLetterButton");
 const finalScreen = document.getElementById("finalScreen");
-
 letterButton.addEventListener("click", () => {
   currentScene = "bookshelf";
   saveGame();
-
   summaryScreen.classList.add("hidden");
   letterScreen.classList.remove("hidden");
-
 });
 closeLetterButton.addEventListener("click", () => {
   currentScene = "bookshelf";
   saveGame();
-
   letterScreen.classList.add("hidden");
   finalScreen.classList.remove("hidden");
 
@@ -624,10 +654,8 @@ function showModal(text = "QUEST CLEAR!") {
   const modalText =
     clearModal.querySelector("p");
   modalText.innerHTML = text;
-
   clearModal.classList.remove("hidden");
   clearModal.classList.add("show");
-
   setTimeout(() => {
     clearModal.classList.remove("show");
     clearModal.classList.add("hidden");
@@ -639,17 +667,14 @@ mainQuestClearButton.addEventListener("click", () => {
   document.querySelector(".main-quest").classList.add("clear");
   showModal("QUEST CLEAR!");
 });
-
 saveRecordButton.addEventListener("click", () => {
+  const oldData = adventureBook[currentDay] || {};
   adventureBook[currentDay] = {
+    ...oldData,
     bestShot: document.getElementById("bestShot").value,
-    bestShotImage: document.getElementById("bestShotPreview").dataset.imageKey || "",
     bestGourmet: document.getElementById("bestGourmet").value,
-    bestGourmetImage: document.getElementById("bestGourmetPreview").dataset.imageKey || "",
     bestHappy: document.getElementById("bestHappy").value,
-    bestHappyImage: document.getElementById("bestHappyPreview").dataset.imageKey || "",
-    bestCute: document.getElementById("bestCute").value,
-    bestCuteImage: document.getElementById("bestCutePreview").dataset.imageKey || ""
+    bestCute: document.getElementById("bestCute").value
   };
   currentScene = "recordComplete";
   saveGame();
@@ -658,16 +683,12 @@ saveRecordButton.addEventListener("click", () => {
 });
 
 nextChapterButton.addEventListener("click", () => {
-
 if (currentDay === days.length - 1) {
   currentScene = "bookshelf";
   saveGame();
-
   recordScreen.classList.add("hidden");
   bookshelfScreen.classList.remove("hidden");
-
 return;
-
 }
 
 currentDay++;

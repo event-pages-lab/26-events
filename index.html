@@ -248,6 +248,24 @@
     </div>
   </div>
 
+  <div id="memoModal" class="memo-modal hidden">
+  <div class="memo-window">
+    <h3 id="memoTitle">今日の思い出</h3>
+
+    <textarea
+      id="memoText"
+      maxlength="500"
+      placeholder="今日の思い出を書こう..."
+    ></textarea>
+
+      <div class="memo-buttons">
+        <button id="cancelMemoButton">▶ やめる</button>
+        <button id="saveMemoButton">▶ 保存する</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="db.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
