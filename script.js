@@ -1,4 +1,9 @@
-const correctPassword = "SR";
+const correctPassword = "せんとくん";
+// スマホだとローマ字/数字キーボードしか出せず日本語入力できない端末があるため、
+// ローマ字・カタカナ表記でも正解にする
+const acceptedPasswords = ["せんとくん", "セントくん", "せんと君", "sentokun"].map((p) =>
+  p.toLowerCase()
+);
 
 const passwordScreen = document.getElementById("passwordScreen");
 const openingScreen = document.getElementById("openingScreen");
@@ -13,6 +18,14 @@ const openingTextElement = document.getElementById("openingText");
 const openingButton = document.getElementById("openingButton");
 
 const startButton = document.getElementById("startButton");
+const readBookButton = document.getElementById("readBookButton");
+
+const mainQuestClearButton = document.getElementById("mainQuestClearButton");
+const bonusQuestClearButton = document.getElementById("bonusQuestClearButton");
+
+const recordList = document.getElementById("recordList");
+const saveRecordButton = document.getElementById("saveRecordButton");
+const nextChapterButton = document.getElementById("nextChapterButton");
 
 const messageText = document.getElementById("messageText");
 const introNextButton = document.getElementById("introNextButton");
@@ -49,39 +62,44 @@ let currentMemoTarget = null;
 const days = [
 {
 day: "DAY 1",
-chapter: "第一章 旅立ち",
+chapter: "第一章 古都の奥へ",
 
 intro: `
-
-火の国への旅が
+古の都へと続く
+新たな旅が
 いま始まる──
 `,
 mainQuest: {
-  title: "火の国への道を進め",
-  text: "新たな冒険の始まりだ。"
+  title: "山深き古寺を目指せ",
+  text: "静寂の地に眠る、古の景色をその目に焼き付けよ。"
 },
 bonusQuest: {
-  title: "ご当地の味を発見せよ",
-  text: "旅の楽しみは食にもある。"
+  title: "奈良最初のうまいものを発見せよ",
+  text: "冒険に腹ごしらえは欠かせない。"
 }
 },
 
 {
 day: "DAY 2",
-chapter: "第二章 試練",
+chapter: "第二章 古都を巡る",
 intro: `
+迎えた特別な日──
 
-試練の地へ
+勇者 俊は
+Lv.26 に あがった！
+
+冒険者は
+古の都の中心へ
 足を踏み入れる──
 `,
 mainQuest: {
-  title: "絶景をその目に焼き付けよ",
-  text: "忘れられない景色を探そう。"
+  title: "古都に眠る巨大な仏に会え",
+  text: "千年以上の時を越えて待つ、その姿をその目に刻め。"
 },
 
 bonusQuest: {
-  title: "旅の幸運を見つけよ",
-  text: "小さな発見も冒険の一部だ。"
+  title: "神の使いと心を通わせよ",
+  text: "古都を歩く、不思議な住人たちと交流せよ。"
 }
 }
 ];
@@ -96,14 +114,20 @@ let adventureBook = [
 let introStep = 0;
 
 const openingText = `
-2026年 9月──
+勇者 俊は
+25年間の冒険を終えようとしていた。
 
-またひとりの冒険者に
-新たな旅が訪れた。
+次なるレベルは──Lv.26。
 
-これは
-ふたりで完成させる
-冒険の書である。
+しかし、レベルアップするためには
+新たな地で経験値を積まなければならない。
+
+今回の冒険の舞台は──古都・奈良。
+
+すべての冒険を終えたとき、
+勇者 俊は Lv.26へ──
+
+さあ、レベル上げの旅をはじめよう！
 `;
 
 function typeText(element, text, speed = 50, callback = null) {
@@ -129,7 +153,8 @@ typing();
 }
 
 passwordButton.addEventListener("click", () => {
-if (passwordInput.value === correctPassword) {
+const inputValue = passwordInput.value.trim().toLowerCase();
+if (acceptedPasswords.includes(inputValue)) {
 passwordScreen.classList.add("hidden");
 openingScreen.classList.remove("hidden");
 typeText(
@@ -147,6 +172,14 @@ alert("あいことばが ちがいます");
 openingButton.addEventListener("click", () => {
 openingScreen.classList.add("hidden");
 titleScreen.classList.remove("hidden");
+});
+
+readBookButton.addEventListener("click", () => {
+  titleScreen.classList.add("hidden");
+  bookScreen.classList.remove("hidden");
+
+  albumPage = 0;
+  showAlbumPage();
 });
 
 startButton.addEventListener("click", () => {
@@ -194,17 +227,13 @@ function resizeImage(file, maxWidth = 800, quality = 0.7) {
         const ctx = canvas.getContext("2d");
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         const resizedDataUrl = canvas.toDataURL("image/jpeg", quality);
+        console.log("画像サイズ(KB):", Math.round(resizedDataUrl.length * 0.75 / 1024));
         resolve(resizedDataUrl);
       };
       img.src = event.target.result;
     };
     reader.readAsDataURL(file);
   });
-  const resizedDataUrl = canvas.toDataURL("image/jpeg", quality);
-
-console.log("画像サイズ(KB):", Math.round(resizedDataUrl.length * 0.75 / 1024));
-
-resolve(resizedDataUrl);
 }
 
 async function buildRecordScreen() {
@@ -214,7 +243,8 @@ async function buildRecordScreen() {
       <input id="bestShotImage" type="file" accept="image/*">
       <img id="bestShotPreview" class="record-preview" style="display:none;">
       <input type="hidden" id="bestShot">
-      <button class="memo-button" data-target="bestShot">📝 思い出を書く</button>
+      <button class="memo-button" data-target="bestShot" data-title="🏆 BEST SHOT">📝 思い出を書く</button>
+      <p id="bestShotMemoPreview" class="memo-preview"></p>
     </div>
     <div class="quest-card">
       <h3>🍖 No.1 GOURMET</h3>
@@ -231,7 +261,6 @@ async function buildRecordScreen() {
       <input type="hidden" id="bestHappy">
       <button class="memo-button" data-target="bestHappy" data-title="😊 No.1 HAPPY">📝 思い出を書く</button>
       <p id="bestHappyMemoPreview" class="memo-preview"></p>
-    </div>
     </div>
     <div class="quest-card">
       <h3>💛 No.1 CUTE</h3>
@@ -610,8 +639,11 @@ endingButton.addEventListener("click", () => {
   endingScreen.classList.remove("hidden");
   endingText.innerHTML = `
 DAY ${currentDay + 1} CLEAR!
-冒険者は
-今日の冒険を終え
+あなたは
+今日という一日を
+めいっぱい楽しんだ。
+
+思い出をたずさえて
 宿屋へたどり着いた。
   `.replace(/\n/g, "<br>");
 });
@@ -635,6 +667,7 @@ const letterButton = document.getElementById("letterButton");
 const letterScreen = document.getElementById("letterScreen");
 const closeLetterButton = document.getElementById("closeLetterButton");
 const finalScreen = document.getElementById("finalScreen");
+const finalText = document.getElementById("finalText");
 letterButton.addEventListener("click", () => {
   currentScene = "bookshelf";
   saveGame();
@@ -647,7 +680,39 @@ closeLetterButton.addEventListener("click", () => {
   letterScreen.classList.add("hidden");
   finalScreen.classList.remove("hidden");
 
+  playFinalSequence();
 });
+
+function playFinalSequence() {
+  finalText.classList.remove("fade-out");
+  finalText.innerHTML = `
+たくさんの経験値と<br>
+たくさんの思い出を手に入れた！<br><br>
+
+こうして、奈良でのレベル上げの旅は<br>
+無事に幕を閉じた──
+  `;
+
+  setTimeout(() => {
+    finalText.classList.add("fade-out");
+
+    setTimeout(() => {
+      finalText.classList.remove("fade-out");
+      finalText.innerHTML = `
+しかし──<br><br>
+
+ふたりの冒険は<br>
+まだまだ終わらない──！！！
+      `;
+
+      setTimeout(() => {
+        finalText.innerHTML += `
+<div class="to-be-continued">つぎの冒険へ つづく…</div>
+        `;
+      }, 2500);
+    }, 600);
+  }, 3800);
+}
 
 /*CLEARボタン*/
 function showModal(text = "QUEST CLEAR!") {
@@ -782,9 +847,11 @@ currentScene = saveData.currentScene;
       endingScreen.classList.remove("hidden");
       endingText.innerHTML = `
   DAY ${currentDay + 1} CLEAR!
-  冒険者は
-  今日の冒険を終え
+  あなたは
+  今日という一日を
+  めいっぱい楽しんだ。
 
+  思い出をたずさえて
   宿屋へたどり着いた。
   `.replace(/\n/g, "<br>");
       return;
