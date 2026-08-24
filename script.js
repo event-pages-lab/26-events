@@ -52,6 +52,13 @@ const bookContent = document.getElementById("bookContent");
 
 const continueButton = document.getElementById("continueButton");
 
+// セーブデータが無い時は「つづきから」を押せないようにする
+function updateContinueButtonState() {
+  const hasSaveData = !!localStorage.getItem("shunQuestSave");
+  continueButton.disabled = !hasSaveData;
+  continueButton.classList.toggle("disabled", !hasSaveData);
+}
+
 const memoModal = document.getElementById("memoModal");
 const memoText = document.getElementById("memoText");
 const memoTitle = document.getElementById("memoTitle");
@@ -112,6 +119,9 @@ let adventureBook = [
   {}
 ];
 let introStep = 0;
+// タイトル画面の「冒険の書を読む」から開いた場合は true。
+// この場合はまとめ画面・手紙画面へは進ませず、最後まで読んだらタイトルへ戻す。
+let isReadingFromTitle = false;
 
 const openingText = `
 勇者 俊は
@@ -172,9 +182,12 @@ alert("あいことばが ちがいます");
 openingButton.addEventListener("click", () => {
 openingScreen.classList.add("hidden");
 titleScreen.classList.remove("hidden");
+updateContinueButtonState();
 });
 
 readBookButton.addEventListener("click", () => {
+  isReadingFromTitle = true;
+
   titleScreen.classList.add("hidden");
   bookScreen.classList.remove("hidden");
 
@@ -525,7 +538,9 @@ function showCoverPage(page){
           ${
             albumPage < albumPages.length - 1
             ? `<button id="nextAlbumButton">ページをめくる ▶</button>`
-            : `<button id="finishAlbumButton">冒険の記録を見る</button>`
+            : isReadingFromTitle
+              ? `<button id="finishAlbumButton">▶ タイトルへもどる</button>`
+              : `<button id="finishAlbumButton">冒険の記録を見る</button>`
           }
         </div>
       </div>
@@ -547,6 +562,13 @@ function showCoverPage(page){
     }
     if (finishButton) {
       finishButton.addEventListener("click", () => {
+        if (isReadingFromTitle) {
+          isReadingFromTitle = false;
+          bookScreen.classList.add("hidden");
+          titleScreen.classList.remove("hidden");
+          updateContinueButtonState();
+          return;
+        }
         summaryButton.click();
       });
     }
@@ -776,6 +798,8 @@ nextChapterButton.classList.add("hidden");
 });
 
 openBookButton.addEventListener("click", () => {
+  isReadingFromTitle = false;
+
   currentScene = "bookshelf";
   saveGame();
 
