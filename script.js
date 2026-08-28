@@ -95,7 +95,7 @@ intro: `
 勇者 俊は
 Lv.26 に あがった！
 
-冒険者は
+俊は
 古の都の中心へ
 足を踏み入れる──
 `,
@@ -122,6 +122,37 @@ let introStep = 0;
 // タイトル画面の「冒険の書を読む」から開いた場合は true。
 // この場合はまとめ画面・手紙画面へは進ませず、最後まで読んだらタイトルへ戻す。
 let isReadingFromTitle = false;
+// 2日目に「つづきから」で入った瞬間に誕生日サプライズ画面を出すためのフラグ。
+// 一度見せたら次回以降は出さない。
+let birthdayShown = false;
+
+const birthdayScreen = document.getElementById("birthdayScreen");
+const birthdayText = document.getElementById("birthdayText");
+const birthdayContinueButton = document.getElementById("birthdayContinueButton");
+
+const birthdayMessage = `
+🎉
+
+Happy Birthday, 俊！
+
+勇者 俊は
+Lv.26 になった！
+
+さあ、Lv.26
+最初の冒険をはじめよう。
+`;
+
+function showBirthdaySurprise() {
+  birthdayText.textContent = birthdayMessage;
+  titleScreen.classList.add("hidden");
+  birthdayScreen.classList.remove("hidden");
+}
+
+birthdayContinueButton.addEventListener("click", () => {
+  birthdayScreen.classList.add("hidden");
+  questScreen.classList.remove("hidden");
+  loadDay();
+});
 
 const openingText = `
 勇者 俊は
@@ -256,7 +287,7 @@ async function buildRecordScreen() {
       <input id="bestShotImage" type="file" accept="image/*">
       <img id="bestShotPreview" class="record-preview" style="display:none;">
       <input type="hidden" id="bestShot">
-      <button class="memo-button" data-target="bestShot" data-title="🏆 BEST SHOT">📝 思い出を書く</button>
+      <button class="memo-button" data-target="bestShot" data-title="🏆 BEST SHOT">思い出を書く</button>
       <p id="bestShotMemoPreview" class="memo-preview"></p>
     </div>
     <div class="quest-card">
@@ -264,7 +295,7 @@ async function buildRecordScreen() {
       <input id="bestGourmetImage" type="file" accept="image/*">
       <img id="bestGourmetPreview" class="record-preview" style="display:none;">
       <input type="hidden" id="bestGourmet">
-      <button class="memo-button" data-target="bestGourmet" data-title="🍖 No.1 GOURMET">📝 思い出を書く</button>
+      <button class="memo-button" data-target="bestGourmet" data-title="🍖 No.1 GOURMET">思い出を書く</button>
       <p id="bestGourmetMemoPreview" class="memo-preview"></p>
     </div>
     <div class="quest-card">
@@ -272,7 +303,7 @@ async function buildRecordScreen() {
       <input id="bestHappyImage" type="file" accept="image/*">
       <img id="bestHappyPreview" class="record-preview" style="display:none;">
       <input type="hidden" id="bestHappy">
-      <button class="memo-button" data-target="bestHappy" data-title="😊 No.1 HAPPY">📝 思い出を書く</button>
+      <button class="memo-button" data-target="bestHappy" data-title="😊 No.1 HAPPY">思い出を書く</button>
       <p id="bestHappyMemoPreview" class="memo-preview"></p>
     </div>
     <div class="quest-card">
@@ -280,7 +311,7 @@ async function buildRecordScreen() {
       <input id="bestCuteImage" type="file" accept="image/*">
       <img id="bestCutePreview" class="record-preview" style="display:none;">
       <input type="hidden" id="bestCute">
-      <button class="memo-button" data-target="bestCute" data-title="💛 No.1 CUTE">📝 思い出を書く</button>
+      <button class="memo-button" data-target="bestCute" data-title="💛 No.1 CUTE">思い出を書く</button>
       <p id="bestCuteMemoPreview" class="memo-preview"></p>
     </div>
   `;
@@ -380,7 +411,8 @@ function saveGame() {
 const saveData = {
     currentDay,
     currentScene,
-    adventureBook
+    adventureBook,
+    birthdayShown
   };
   try {
     localStorage.setItem(
@@ -491,12 +523,10 @@ function showCoverPage(page){
         <div class="album-nav">
           ${
             albumPage > 0
-            ? `<button id="prevAlbumButton">◀ 前のページ</button>`
+            ? `<button id="prevAlbumButton" class="album-nav-arrow" aria-label="前のページ">◀</button>`
             : ""
           }
-          <button id="nextAlbumButton">
-            ページをめくる ▶
-          </button>
+          <button id="nextAlbumButton" class="album-nav-arrow" aria-label="次のページ">▶</button>
         </div>
       </div>
     `;
@@ -534,10 +564,10 @@ function showCoverPage(page){
           </div>
         </div>  
         <div class="album-nav">
-          <button id="prevAlbumButton">◀ 前のページ</button>
+          <button id="prevAlbumButton" class="album-nav-arrow" aria-label="前のページ">◀</button>
           ${
             albumPage < albumPages.length - 1
-            ? `<button id="nextAlbumButton">ページをめくる ▶</button>`
+            ? `<button id="nextAlbumButton" class="album-nav-arrow" aria-label="次のページ">▶</button>`
             : isReadingFromTitle
               ? `<button id="finishAlbumButton">▶ タイトルへもどる</button>`
               : `<button id="finishAlbumButton">冒険の記録を見る</button>`
@@ -661,7 +691,7 @@ endingButton.addEventListener("click", () => {
   endingScreen.classList.remove("hidden");
   endingText.innerHTML = `
 DAY ${currentDay + 1} CLEAR!
-あなたは
+俊は
 今日という一日を
 めいっぱい楽しんだ。
 
@@ -691,6 +721,12 @@ const closeLetterButton = document.getElementById("closeLetterButton");
 const finalScreen = document.getElementById("finalScreen");
 const finalText = document.getElementById("finalText");
 letterButton.addEventListener("click", () => {
+  if (summaryDay < days.length - 1) {
+    summaryDay++;
+    renderSummaryDigest();
+    return;
+  }
+
   currentScene = "bookshelf";
   saveGame();
   summaryScreen.classList.add("hidden");
@@ -813,6 +849,38 @@ openBookButton.addEventListener("click", () => {
 const summaryButton = document.getElementById("summaryButton");
 const summaryScreen = document.getElementById("summaryScreen");
 const summaryContent = document.getElementById("summaryContent");
+const summaryTitle = document.getElementById("summaryTitle");
+
+let summaryDay = 0;
+
+async function renderSummaryDigest() {
+  const day = summaryDay;
+  summaryTitle.textContent = `DAY${day + 1} の思い出`;
+
+  const cards = await Promise.all(
+    categories.map(async (category) => {
+      const imageKey = adventureBook[day]?.[category.imageKey];
+      const imageSrc = imageKey ? await loadImage(imageKey) : "";
+      return `
+        <div class="digest-card">
+          <div class="digest-photo">
+            ${
+              imageSrc
+              ? `<img src="${imageSrc}" alt="${category.title}">`
+              : `<div class="digest-photo-empty">NO PHOTO</div>`
+            }
+          </div>
+          <p class="digest-label">${category.title}</p>
+        </div>
+      `;
+    })
+  );
+
+  summaryContent.innerHTML = `<div class="digest-grid">${cards.join("")}</div>`;
+
+  letterButton.textContent =
+    summaryDay < days.length - 1 ? "▶ 次のページへ" : "▶ 手紙を読む";
+}
 
 summaryButton.addEventListener("click", () => {
   currentScene = "bookshelf";
@@ -821,16 +889,8 @@ summaryButton.addEventListener("click", () => {
   bookScreen.classList.add("hidden");
   summaryScreen.classList.remove("hidden");
 
-  summaryContent.innerHTML = `
-    <div class="quest-card">
-      <h3>冒険の記録</h3>
-      <p>第一章　旅立ち</p>
-      <p>第二章　試練</p>
-      <p>第三章　帰還</p>
-      <br>
-      <p>ADVENTURE COMPLETE!</p>
-    </div>
-  `;
+  summaryDay = 0;
+  renderSummaryDigest();
 });
 
 continueButton.addEventListener("click", () => {
@@ -848,6 +908,7 @@ continueButton.addEventListener("click", () => {
   if (saveData.adventureBook) {
     adventureBook = saveData.adventureBook;
   }
+  birthdayShown = !!saveData.birthdayShown;
 
 currentScene = saveData.currentScene;
   switch(currentScene) {
@@ -871,7 +932,7 @@ currentScene = saveData.currentScene;
       endingScreen.classList.remove("hidden");
       endingText.innerHTML = `
   DAY ${currentDay + 1} CLEAR!
-  あなたは
+  俊は
   今日という一日を
   めいっぱい楽しんだ。
 
@@ -880,6 +941,12 @@ currentScene = saveData.currentScene;
   `.replace(/\n/g, "<br>");
       return;
     case "quest":
+      if (currentDay === 1 && !birthdayShown) {
+        birthdayShown = true;
+        saveGame();
+        showBirthdaySurprise();
+        return;
+      }
       titleScreen.classList.add("hidden");
       questScreen.classList.remove("hidden");
       loadDay();

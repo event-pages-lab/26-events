@@ -40,7 +40,7 @@
     <section id="titleScreen" class="screen hidden">
       <div class="title-screen">
         <h1 class="game-title">SHUN QUEST β</h1>
-        <p class="subtitle">はじまりの旅</p>
+        <p class="subtitle">Lv.26への旅</p>
 
         <div class="menu">
           <button id="startButton" class="menu-button">▶ はじめから</button>
@@ -60,6 +60,12 @@
         </p>
         <button id="introNextButton" class="next-button">▶ つぎへ</button>
       </div>
+    </section>
+
+    <!-- 誕生日サプライズ画面(2日目に「つづきから」で入った時だけ表示) -->
+    <section id="birthdayScreen" class="screen hidden">
+      <div id="birthdayText" class="birthday-text"></div>
+      <button id="birthdayContinueButton" class="next-button">▶ 冒険をはじめる</button>
     </section>
 
 <!-- DAYクエスト画面 -->
@@ -113,10 +119,7 @@
 <section id="innScreen" class="screen hidden">
   <div class="message-box">
     <p id="innText">
-      冒険者は<br>
-      今日の冒険を終え<br>
-      宿屋へたどり着いた。<br><br>
-
+      落ち着いたところで、<br>
       今日の記録を<br>
       冒険の書へ残そう。
     </p>
@@ -178,14 +181,14 @@
   </div>
 </section>
 
-<!-- スクショ用まとめ画面 -->
+<!-- 思い出ダイジェスト画面 -->
 <section id="summaryScreen" class="screen hidden">
   <div class="quest-screen summary-box">
-    <div class="quest-label">ADVENTURE COMPLETE</div>
-    <h2 class="quest-title">冒険の記録</h2>
+    <div class="quest-label">MEMORY DIGEST</div>
+    <h2 class="quest-title" id="summaryTitle">冒険の記録</h2>
 
     <div id="summaryContent">
-      <!-- JSでスクショ用まとめを表示 -->
+      <!-- JSで思い出ダイジェストを表示 -->
     </div>
 
     <button id="letterButton" class="next-button">▶ 手紙を読む</button>
@@ -196,36 +199,32 @@
     <section id="letterScreen" class="screen hidden">
       <div class="message-box letter-box">
         <p id="letterText">
-          しゅんへ<br><br>
+          俊へ<br><br>
 
-          今回の旅、<br>
-          そして少しだけレベルアップしたサイトは楽しんでもらえましたか？<br><br>
+          お誕生日おめでとう！<br>
+          そして奈良の旅、おつかれさまでした！<br><br>
 
-          少しでも俊に楽しんでもらいたくてこんなものを作ったり<br><br>
+          奈良を巡る2日間、楽しんでもらえたかな。<br>
+          古いお寺も、大きな仏さまも、<br>
+          道々で見つけたおいしいごはんも、<br>
+          全部、俊と一緒だったから良い思い出になった気がしてます。<br><br>
 
-          長いたたかい、本当におつかれさま。よく頑張りました。<br><br>
+          これからも行ったことのない場所に行ったり、<br>
+          おいしいものを食べたり、くだらないことで笑ったりしながら、<br>
+          ふたりでたくさん思い出を増やしていこうね。<br><br>
 
-          初めての転職で、きっと不安なことも<br>
-          ドキドキもたくさんあると思います。<br><br>
+          今は修理中で見られなかった興福寺の五重塔も、<br>
+          修理が終わったら、また一緒に奈良に来てリベンジしようね。<br>
+          そのとき「あのときは工事中だったね」って、<br>
+          今回の旅を懐かしく思い出せたらいいな。<br><br>
 
-          でも、<br>
-          まっすぐ頑張れるしゅんなら<br>
-          きっと大丈夫。<br><br>
+          今回のクエストはこれにて終了！<br>
+          でも、ふたりの冒険はまだまだ終わらない――！！！<br>
+          これからもいろんなところに行って、<br>
+          たくさん遊んで、たくさん笑って、<br>
+          一緒に楽しい思い出をいっぱい作ろうね。<br><br>
 
-          ゆっくりでも、<br>
-          しゅんらしく進んでいけば<br>
-          絶対にいい人生の旅路になると思ってます。<br><br>
-
-          これから始まる新しい旅も<br>
-          たくさん笑って、<br>
-          たくさん楽しめますように。<br><br>
-
-          私も隣で応援しています。<br><br>
-
-          改めて、転職おめでとう！<br><br>
-
-          P.S.<br>
-          また一緒に冒険しよう！<br>
+          これからもよろしく！！！<br>
         </p>
         <button id="closeLetterButton" class="next-button">▶ とじる</button>
       </div>

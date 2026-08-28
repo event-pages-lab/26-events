@@ -146,6 +146,7 @@ input::placeholder {
   font-size: 28px;
   line-height: 2;
   margin: 0 0 32px;
+  white-space: pre-line;
 }
 
 .next-button {
@@ -332,6 +333,39 @@ input::placeholder {
   text-align: center;
 }
 
+/* 誕生日サプライズ画面 */
+#birthdayScreen {
+  text-align: center;
+}
+
+.birthday-text {
+  font-size: 30px;
+  line-height: 2;
+  letter-spacing: 2px;
+  white-space: pre-line;
+  opacity: 0;
+  animation: fadeIn 1.4s ease forwards;
+}
+
+#birthdayContinueButton {
+  margin-top: 40px;
+  opacity: 0;
+  pointer-events: none;
+  animation: fadeInEnable 1s ease forwards;
+  animation-delay: 1.8s;
+}
+
+@keyframes fadeInEnable {
+  from { opacity: 0; pointer-events: none; }
+  to { opacity: 1; pointer-events: auto; }
+}
+
+@media (max-width: 520px) {
+  .birthday-text {
+    font-size: 22px;
+  }
+}
+
 #finalText {
   font-size: 32px;
   line-height: 2;
@@ -432,6 +466,17 @@ body {
   margin-top: 8px;
 }
 
+/* 「思い出を書く」ボタン：汎用の button スタイルのままだと
+   縦幅が大きすぎるので、記録カードに合わせて控えめにする */
+.memo-button {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  margin-top: 8px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
 .record-preview {
   width: 100%;
   max-width: 220px;
@@ -440,6 +485,64 @@ body {
   border: 1px solid #fff;
   margin: 8px 0;
   display: block;
+}
+
+/* 思い出ダイジェスト(スクショ用まとめ)画面 */
+.digest-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.digest-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.digest-photo {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border: 3px solid white;
+  background: #111;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.digest-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.digest-photo-empty {
+  color: #666;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+.digest-label {
+  margin: 8px 0 0;
+  font-size: 14px;
+  text-align: center;
+}
+
+@media (max-width: 520px) {
+  .digest-grid {
+    gap: 10px;
+    max-width: 320px;
+  }
+
+  .digest-label {
+    font-size: 12px;
+    margin-top: 6px;
+  }
 }
 
 .album-nav {
@@ -583,9 +686,22 @@ body {
   width: 100%;
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  gap: 12px;
   margin-top: 10px;
   padding-top: 10px;
   flex-shrink: 0;
+}
+/* ページ送りの矢印ボタン：スワイプでもめくれるので、
+   場所を取らないよう記号だけの控えめなボタンにする */
+.album-nav-arrow {
+  font-size: 18px;
+  padding: 8px 20px;
+  line-height: 1;
+  flex: none;
+}
+.album-nav button:not(.album-nav-arrow) {
+  flex: 1;
 }
 .book-image {
   display:block;
@@ -879,6 +995,11 @@ body {
     padding: 10px 12px;
   }
 
+  .memo-button {
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+
   .album-cover-page h2 {
     font-size: 20px;
     margin: 14px 0 18px;
@@ -918,6 +1039,21 @@ body {
 
   .photo-card {
     width: 72%;
+    /* 縦画面では傾き演出をやめる：回転させると見た目の当たり判定が
+       ボックス外にはみ出し、下のページ送りボタンを覆って押せなくなるため */
+    transform: none;
+    margin-bottom: 4px;
+    /* 縦長の写真(スマホの縦画面スクショなど)を貼ると高さが際限なく伸びて
+       下のボタンに被さってしまうので、高さの上限を決めてトリミング表示にする */
+    max-height: 36vh;
+    overflow: hidden;
+  }
+
+  .photo-card .book-image {
+    width: 100%;
+    height: 100%;
+    max-height: 36vh;
+    object-fit: cover;
   }
 
   .day-label {
@@ -941,13 +1077,17 @@ body {
   }
 
   .album-nav {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 10px;
   }
 
-  .album-nav button {
-    flex: 1 1 45%;
+  .album-nav-arrow {
+    font-size: 16px;
+    padding: 6px 16px;
+  }
+
+  .album-nav button:not(.album-nav-arrow) {
     font-size: 13px;
-    padding: 10px 6px;
+    padding: 8px 14px;
   }
 }
