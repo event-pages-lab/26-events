@@ -406,6 +406,8 @@ input::placeholder {
   text-align: left;
   font-size: 14px;
   letter-spacing: 0.05em;
+  /* .message-box p の line-height:2 が効いて行間が広すぎたので上書き */
+  line-height: 1.6;
 }
 
 .letter-box .next-button {
@@ -617,7 +619,10 @@ body {
     inset 0 0 35px rgba(0,0,0,.08),
     inset 0 0 120px rgba(255,255,255,.3);
   overflow:hidden;
-  width:min(90vw,800px);
+  /* 横幅だけでなく「画面の高さ」からも上限を計算し、
+     横画面(landscape)で画面が低いときに縦にはみ出して
+     スクロールが必要になるのを防ぐ */
+  width:min(90vw,800px,calc(90svh * 10 / 7));
   aspect-ratio:8/5.6;
   box-sizing:border-box;
 }
@@ -1089,5 +1094,60 @@ body {
   .album-nav button:not(.album-nav-arrow) {
     font-size: 13px;
     padding: 8px 14px;
+  }
+}
+
+/* 冒険の書 : スマホを横向き(landscape)にして開いたとき、
+   見出し(quest-label / quest-title)とボタンの分だけ
+   アルバムページが画面の高さからはみ出してスクロールが
+   必要になっていたため、その分を縮めて1画面に収める */
+@media (orientation: landscape) and (max-height: 520px) {
+  #bookScreen.screen,
+  #summaryScreen.screen {
+    justify-content: flex-start;
+    padding: 10px 0;
+  }
+
+  #bookScreen .quest-label,
+  #summaryScreen .quest-label {
+    font-size: 13px;
+    padding: 4px 12px;
+    margin-bottom: 6px;
+  }
+
+  #bookScreen .quest-title,
+  #summaryScreen .quest-title {
+    font-size: 18px;
+    margin: 0 0 8px;
+  }
+
+  .album-page {
+    /* ヘッダーとボタン分(約110px)を差し引いた高さを基準にする */
+    width: min(92vw, calc((100svh - 110px) * 10 / 7));
+    padding: 16px 18px;
+  }
+
+  .album-content {
+    gap: 20px;
+    padding-top: 6px;
+  }
+
+  .album-right {
+    font-size: clamp(11px, 1.3vw, 15px);
+    padding-top: 8px;
+  }
+
+  .album-right h2 {
+    font-size: clamp(13px, 3vw, 17px);
+    margin: 0 0 6px;
+  }
+
+  .album-nav {
+    margin-top: 6px;
+    padding-top: 6px;
+  }
+
+  #summaryButton.next-button {
+    margin-top: 8px;
   }
 }
