@@ -790,6 +790,13 @@ mainQuestClearButton.addEventListener("click", () => {
   document.querySelector(".main-quest").classList.add("clear");
   showModal("QUEST CLEAR!");
 });
+// 最終日(最後のDAY)は「次の日」が存在せず本棚画面へ進むだけなので、
+// ボタンの文言を日によって変える
+function updateNextChapterButtonLabel() {
+  nextChapterButton.textContent =
+    currentDay === days.length - 1 ? "▶ 思い出の本棚へ" : "▶ 次の日へ";
+}
+
 saveRecordButton.addEventListener("click", () => {
   const oldData = adventureBook[currentDay] || {};
   adventureBook[currentDay] = {
@@ -802,6 +809,7 @@ saveRecordButton.addEventListener("click", () => {
   currentScene = "recordComplete";
   saveGame();
   showModal("冒険の書に記録された！");
+  updateNextChapterButtonLabel();
   nextChapterButton.classList.remove("hidden");
 });
 
@@ -916,6 +924,7 @@ currentScene = saveData.currentScene;
       titleScreen.classList.add("hidden");
       recordScreen.classList.remove("hidden");
       buildRecordScreen();
+      updateNextChapterButtonLabel();
       nextChapterButton.classList.remove("hidden");
       return;
     case "record":
